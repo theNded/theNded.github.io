@@ -1,27 +1,9 @@
-# dongwei.info — Academic Portfolio
+# dongwei.info
 
-Jekyll 3.9.5 site using Minimal Mistakes 4.24.0 (remote theme), hosted on GitHub Pages.
+This repository is a static GitHub Pages site. Keep the CNAME and .nojekyll files at the root.
 
-## Dev commands
+Run `node tools/build.mjs --preview` to regenerate Darkroom and the local comparison pages. Serve the repository root over HTTP. The design options are at /variants/. See README.md for the other layouts and the SHARP export workflow.
 
-```bash
-bundle exec jekyll serve          # Local dev server at localhost:4000
-npm run build:js                  # Rebuild JS bundle (uglify + banner)
-```
+Edit tools/publications.json, tools/life.json, tools/build.mjs or tools/notes/ for content. HTML in the published directories is generated. Edit assets/site.css, assets/site.js and assets/splats.js directly for styling and interactions.
 
-## Content structure
-
-- `_posts/` — Publications (format: `YYYY-MM-DD-slug.md`)
-- `_pages/` — Static pages (publication list, blog)
-- `_data/` — Navigation and UI text config
-- `_includes/` — Reusable HTML partials
-- `_layouts/` — Page templates
-- `_sass/` — SCSS stylesheets
-- `assets/` — Images, PDFs, JS (main.min.js is the bundled output)
-
-## Conventions
-
-- Posts use front matter with `title`, `date`, `categories`, `tags`
-- Images go in `assets/images/`; reference with `/assets/images/filename`
-- JS plugins are concatenated via `npm run build:js` into `assets/js/main.min.js`
-- Site config lives in `_config.yml` (requires server restart on change)
+Life uses numbered WebP files. Only IDs in tools/three-d.json appear in 3D. All other photos go into Photos. Home reuses any matching scenes. The old About URL redirects to Life. Keep private source files and the full 3D album outside the repository. Only selected lossless scene parts and their manifest belong in the Pages build. See README.md for packaging and caching. Run `python3 tools/check_pages.py` after regenerating the default local site.

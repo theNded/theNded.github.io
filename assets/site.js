@@ -1,0 +1,336 @@
+const $ = (selector, root=document) => root.querySelector(selector);
+const all = (selector, root=document) => [...root.querySelectorAll(selector)];
+const number = value => String(value).padStart(2,'0');
+
+function publications(section) {
+  const search = $('input[type=search]', section);
+  const code = $('#has-code');
+  const authors = $('#authors');
+  const normalize = text => text.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'');
+  const rows = all('.row',section).map(el=>({
+    el,
+    text: normalize(el.id+' '+el.textContent),
+    code: all('.resources a', el).length > 1
+  }));
+  function filter() {
+    const terms = normalize(search.value).trim().split(/\s+/);
+    let visible = 0;
+    for (const item of rows) {
+      item.el.hidden = (code.checked && !item.code) || !terms.every(s=>item.text.includes(s));
+      if (!item.el.hidden) visible++;
+    }
+    section.classList.toggle('compact',!authors.checked);
+    $('output',section).textContent = visible+' / '+rows.length;
+    $('.empty',section).hidden = visible > 0;
+  }
+  $('.filters',section).hidden = false;
+  section.addEventListener('input',filter);
+  $('.empty button',section).onclick = () => {
+    code.checked = false;
+    search.value = '';
+    filter();
+    search.focus();
+  };
+  filter();
+}
+
+function carousel(figure, scenes) {
+  const button = $('.open',figure);
+  const poster = $('.photo',button);
+  const picks = all('[data-pick]',figure);
+  const strip = $('.filmstrip',figure);
+  function centerPick() {
+    const active = picks[+button.dataset.view];
+    if (!active || !strip.clientWidth) return;
+    strip.scrollLeft = active.offsetLeft + (active.offsetWidth - strip.clientWidth)/2;
+  }
+  function show(idx) {
+    const i = (idx + scenes.length) % scenes.length;
+    const {id,alt,desktop,phone,srcset,spatial} = scenes[i];
+    button.dataset.view = i;
+    poster.srcset = srcset;
+    poster.src = '/assets/life/'+id+'.webp';
+    poster.style.setProperty('--desktop',desktop);
+    poster.style.setProperty('--phone',phone);
+    poster.alt = alt;
+    for (const label of all('[data-spatial]',button)) {
+      label.hidden = label.dataset.spatial!==String(spatial);
+    }
+    $('.counter',figure).textContent = number(i+1)+' / '+number(scenes.length);
+    picks.forEach((el,j)=>el.setAttribute('aria-pressed',i===j));
+    if (picks.includes(document.activeElement)) picks[i].focus({preventScroll:true});
+    centerPick();
+  }
+  if (strip) new ResizeObserver(centerPick).observe(strip);
+  for(const btn of all('[data-step]',figure)) btn.onclick = () => show(+button.dataset.view + +btn.dataset.step);
+  for(const btn of picks) btn.onclick = () => show(+btn.dataset.pick);
+  figure.addEventListener("scene", event => show(event.detail));
+  figure.onkeydown = e => {
+    if(e.key==='ArrowRight' || e.key==='ArrowLeft') {
+      e.preventDefault();
+      show(+button.dataset.view + (e.key==='ArrowRight'?1:-1));
+    }
+  };
+}
+
+function sceneViewer(dialog) {
+  const canvas = $('canvas',dialog);
+  const image = $('.stage img',dialog);
+  const message = $('[role=status]',dialog);
+  const play = $('.animate',dialog);
+  const reset = $('.reset',dialog);
+  const modes = all('[data-mode]',dialog);
+  let renderer, request, frame, drag, current, mode;
+  let x=0, y=0, ready=false, playing=false, started=0, once=false, lastDraw=0;
+
+  function draw(now) {
+    frame = 0;
+    if (!ready || mode==='photo') return;
+    if (playing) {
+      // One short loop on open, then sleep until the visitor moves the camera.
+      if (now - lastDraw < 30) return invalidate();
+      lastDraw = now;
+      const t = Math.max(0,now - started) * .001;
+      if (once && t >= 2 * Math.PI) {
+        animate(false);
+        x = y = 0;
+      } else {
+        x = Math.sin(t) * .78;
+        y = Math.sin(t*2) * .24;
+        invalidate();
+      }
+    }
+    renderer.draw(x, y, mode==='points');
+  }
+  function invalidate() {
+    if (!frame && dialog.open && ready) frame = requestAnimationFrame(draw);
+  }
+  function animate(on, singleLoop=false) {
+    once = singleLoop;
+    playing = on;
+    play.setAttribute('aria-pressed',on);
+    play.setAttribute('aria-label', on?'Pause camera motion':'Play camera motion');
+    if (on) {
+      started = performance.now();
+      invalidate();
+    }
+  }
+  const launch = $('.enter-3d',dialog);
+  const browse = $('.browse',dialog);
+  const source = $('.viewer-top a',dialog);
+  let sequence = [], index = 0, spatial = false;
+
+  function display(next) {
+    mode = next;
+    const still = next==='photo';
+    if (still) animate(false);
+    image.hidden = !still;
+    canvas.hidden = still;
+    reset.hidden = play.hidden = still;
+    $('.modes',dialog).hidden = !ready;
+    launch.hidden = ready || !current.asset || !!request;
+    for (const btn of modes) btn.setAttribute('aria-pressed',btn.dataset.mode===next);
+    $('.hint',dialog).hidden = still;
+    source.hidden = !current.asset || (!ready && !request);
+    invalidate();
+  }
+  function fallback(text) {
+    ready = false;
+    request = null;
+    display('photo');
+    message.textContent = text;
+  }
+  async function loadScene() {
+    const scene = current;
+    if (!scene.asset || request) return;
+    spatial = true;
+    const {signal} = request = new AbortController();
+    message.textContent = 'Loading 3D scene…';
+    display('photo');
+    try {
+      const [{makeRenderer},{loadParts}] = await Promise.all([import('./splats.js'),import('./scene-parts.js')]);
+      if (signal.aborted) return;
+      renderer ??= makeRenderer(canvas);
+      const data = await loadParts(scene.asset,signal,(percent, size) => {
+        if (!signal.aborted) message.textContent = 'Loading 3D scene · '+percent+'% of '+size+' MiB';
+      });
+      if (signal.aborted) return;
+      const {count,aspect} = renderer.upload(data);
+      canvas.setAttribute('aria-label',scene.alt+' · '+count.toLocaleString()+' Gaussians. Use arrow keys or drag to move.');
+      dialog.style.setProperty('--aspect',aspect);
+      message.textContent = '';
+      ready = true;
+      request = null;
+      display('splat');
+      canvas.focus({preventScroll:true});
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) animate(true,true);
+    } catch(error) {
+      if (signal.aborted) return;
+      console.warn(error);
+      fallback('3D unavailable. Showing the original photo.');
+    }
+  }
+  function release() {
+    request?.abort();
+    request = null;
+    animate(false);
+    ready = false;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    renderer?.clear();
+    drag = null;
+  }
+  function show(items, position, in3d) {
+    release();
+    sequence = items;
+    index = position;
+    current = items[index];
+    spatial = in3d;
+    x = y = 0;
+    $('#scene-label').textContent = number(index+1)+' / '+number(items.length);
+    $('.place',dialog).textContent = current.place || '';
+    browse.hidden = items.length===1;
+    image.alt = current.alt;
+    image.src = current.photo;
+    dialog.style.setProperty('--aspect',current.aspect);
+    if (!dialog.open) dialog.showModal();
+    message.textContent = '';
+    if (spatial && current.asset) loadScene();
+    else display('photo');
+  }
+  function step(delta) {
+    if (sequence.length<2) return;
+    const next = (index+delta+sequence.length)%sequence.length;
+    $('.gallery')?.dispatchEvent(new CustomEvent('scene',{detail:next}));
+    show(sequence,next,spatial);
+  }
+  launch.onclick = loadScene;
+  for (const btn of all('[data-step]',dialog)) btn.onclick = ()=>step(Number(btn.dataset.step));
+  for (const btn of modes) btn.onclick = ()=>{
+    spatial = btn.dataset.mode!=='photo';
+    display(btn.dataset.mode);
+  };
+  play.onclick = () => animate(!playing);
+  reset.onclick = () => {
+    animate(false);
+    x = y = 0;
+    invalidate();
+  };
+  const limit = n => Math.max(-1,Math.min(1,n));
+  canvas.onpointerdown = event => {
+    animate(false);
+    canvas.setPointerCapture(event.pointerId);
+    drag = {x,y,mouseX:event.clientX,mouseY:event.clientY};
+  };
+  canvas.onpointermove = event => {
+    if (!drag) return;
+    x = limit(drag.x - (event.clientX-drag.mouseX)*3/canvas.clientWidth);
+    y = limit(drag.y - (event.clientY-drag.mouseY)*3/canvas.clientHeight);
+    invalidate();
+  };
+  canvas.onlostpointercapture = () => { drag = null; };
+  dialog.onkeydown = event => {
+    if (event.metaKey || event.altKey || event.ctrlKey) return;
+    if (mode==='photo') {
+      if (event.key==='ArrowLeft' || event.key==='ArrowRight') {
+        event.preventDefault();
+        step(event.key==='ArrowLeft'?-1:1);
+      }
+      return;
+    }
+    const shift = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
+    if (!shift) return;
+    event.preventDefault();
+    animate(false);
+    x = limit(x+shift[0]*.15);
+    y = limit(y+shift[1]*.15);
+    invalidate();
+  };
+  let start;
+  image.ontouchstart = e=>{start=e.touches.length===1?e.touches[0]:null};
+  image.ontouchend = e=>{
+    if (!start || !e.changedTouches.length) return;
+    const end = e.changedTouches[0];
+    const dx = end.clientX-start.clientX, dy = end.clientY-start.clientY;
+    if (Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.5) step(dx<0?1:-1);
+    start = null;
+  };
+  canvas.addEventListener('webglcontextlost', () => {
+    request?.abort();
+    renderer = null;
+    if (dialog.open) fallback('3D paused. Showing the original photo.');
+  });
+  $('.close',dialog).onclick = () => dialog.close();
+  dialog.onclose = () => {
+    release();
+    image.removeAttribute('src');
+    sequence = [];
+  };
+  window.addEventListener('resize',invalidate);
+  return show;
+}
+
+function album(section, show, packs) {
+  const controls = $('.album-controls',section);
+  const tabs = all('[data-gallery]',controls);
+  const panels = all('[data-panel]',section);
+  let visible;
+  const entries = all('.moment',section).map(link=>{
+    const {id,place} = link.dataset;
+    const panel = link.closest('[data-panel]');
+    const spatial = panel.dataset.panel==='3d';
+    const img = $('img',link);
+    const item = {
+      panel,place,alt:link.getAttribute('aria-label'),
+      aspect:Number(img.getAttribute('width')) / Number(img.getAttribute('height')),
+      photo:link.href,
+      asset:spatial ? packs?.[id] : null
+    };
+    link.onclick = e=>{
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      show(visible,visible.indexOf(item),spatial);
+    };
+    return item;
+  });
+  function switchTo(key) {
+    if (!tabs.some(tab=>tab.dataset.gallery===key)) key = tabs[0].dataset.gallery;
+    const overview = key==='photos';
+    for (const panel of panels) {
+      panel.hidden = overview ? panel.dataset.panel==='3d' : panel.dataset.panel!==key;
+      $('h2',panel).hidden = !overview;
+    }
+    for (const tab of tabs) tab.setAttribute('aria-pressed',tab.dataset.gallery===key);
+    visible = entries.filter(item=>!item.panel.hidden);
+  }
+  for (const tab of tabs) tab.onclick = ()=>{
+    const key = tab.dataset.gallery;
+    switchTo(key);
+    if (location.protocol!=='about:') history.replaceState(null,'','#'+key);
+  };
+  window.addEventListener('hashchange',()=>{
+    const key = location.hash.slice(1);
+    if (tabs.some(tab=>tab.dataset.gallery===key)) switchTo(key);
+  });
+  switchTo(location.hash.slice(1));
+  controls.hidden = false;
+}
+
+if ($('.archive')) publications($('.archive'));
+if ($('#scene')) {
+  const show = sceneViewer($('#scene'));
+  const packs = JSON.parse($('#scene-map')?.textContent || 'null');
+  if ($('.life')) {
+    album($('.life'),show,packs);
+  } else {
+    const scenes = JSON.parse($('#scenes').textContent);
+    if ($('.gallery')) carousel($('.gallery'),scenes);
+    const featured = scenes.map(({id,alt,place,aspect})=>({
+      alt, place, aspect, asset:packs[id], photo:'/assets/life/'+id+'.webp'
+    }));
+    for (const btn of all('[data-view]')) btn.onclick = ()=>{
+      const index = +btn.dataset.view;
+      show(featured,index,!!featured[index].asset);
+    };
+  }
+}

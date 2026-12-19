@@ -1,0 +1,411 @@
+<h2 id="motivation">Motivation</h2>
+<ul>
+  <li>Understand better the connections between <strong>matrices</strong> and <strong>graphs</strong> in previous works; Recap details.
+    <ul>
+      <li>Factor Graphs for Robot Perception</li>
+    </ul>
+  </li>
+  <li>Have a glance at advances in the intersection of <strong>graph theory</strong> and <strong>SLAM</strong>
+    <ul>
+      <li>Reliable Graphs for SLAM, IJRR 2019</li>
+      <li>Cramér–Rao Bounds and Optimal Design Metrics for Pose-Graph SLAM, TRO 2021</li>
+    </ul>
+  </li>
+</ul>
+
+<h2 id="factor-graph-and-its-information-matrix">Factor Graph and its Information Matrix</h2>
+
+<p><img src="/assets/images/matrix_graph/factor-graph.png" style="width:40%" alt="factor graph">
+<img src="/assets/images/matrix_graph/factor-graph-matrix.png" style="width:40%" alt="factor graph matrix"></p>
+
+<p>We start with revisiting a factor graph and its corresponding Jacobian</p>
+
+<ul>
+  <li>Each <strong>factor</strong> corresponds to several rows. It is a <strong>measurement</strong>.</li>
+  <li>Each <strong>variable</strong> corresponds to several columns. It is a <strong>state</strong> to be estimated.</li>
+</ul>
+
+<p>So we have a factor graph, and its corresponding linear system \(Ax = b\).</p>
+
+<h3 id="variable-elimination-and-matrix-factorization">Variable elimination and matrix factorization</h3>
+
+<p>In large sparse SLAM setups, we usually factorize A with QR. Partial QR is iteratively applied to submatrices, with permutation (?).</p>
+
+<p><img src="/assets/images/matrix_graph/factor-graph-matrix-partial.png" style="width:40%" alt="factor graph matrix partial">
+<img src="/assets/images/matrix_graph/factor-graph-qr-partial.png" style="width:32%" alt="factor graph qr partial"></p>
+
+<ul>
+  <li>Factorization is variable elimination in a graph</li>
+  <li>The spirit is like ‘an undirected graph to a DAG’</li>
+</ul>
+
+<p><img src="/assets/images/matrix_graph/elimination-0.png" style="width:60%" alt="elimination 0">
+<img src="/assets/images/matrix_graph/elimination-1.png" style="width:60%" alt="elimination 1">
+<img src="/assets/images/matrix_graph/elimination-2.png" style="width:60%" alt="elimination 2"></p>
+
+<ul>
+  <li>Factorization is partial QR in a matrix</li>
+  <li>Use Householder reflections or Givens rotations</li>
+</ul>
+
+<p><img src="/assets/images/matrix_graph/factorization-0.png" style="width:60%" alt="factorization 0">
+<img src="/assets/images/matrix_graph/factorization-1.png" style="width:60%" alt="factorization 1">
+<img src="/assets/images/matrix_graph/factorization-2.png" style="width:60%" alt="factorization 2"></p>
+
+<h3 id="variable-elimination-ordering">Variable elimination ordering</h3>
+
+<p>The ordering in elimination matters. A bad order results in fill-in and leads to a dense matrix to solve.</p>
+
+<ul>
+  <li>Topologically densely connected</li>
+</ul>
+
+<p><img src="/assets/images/matrix_graph/dense.png" style="width:40%" alt="dense"></p>
+
+<ul>
+  <li>
+    <p>We prefer smaller <strong>degrees</strong> in order</p>
+
+    <p><img src="/assets/images/matrix_graph/factor-graph.png" style="width:40%" alt="factor graph"></p>
+  </li>
+  <li>Degrees:
+    <ul>
+      <li>l1=1,  l2=1;  x1=2; x2=3, x3=2.</li>
+    </ul>
+  </li>
+  <li>
+    <p>Computationally dense</p>
+
+    <p><img src="/assets/images/matrix_graph/elimination-vars.png" style="width:40%" alt="elimination vars"></p>
+  </li>
+  <li>We prefer fewer <strong>entries</strong> in the rows during QR
+    <ul>
+      <li>Direct order: 2 fill-in, then 1 fill-in</li>
+      <li>Inverse order: 2 fill-in, then 3 fill-in</li>
+    </ul>
+
+    <p><img src="/assets/images/matrix_graph/elimination-matrices.png" style="width:40%" alt="elimination matrices"></p>
+  </li>
+</ul>
+
+<h3 id="heuristics-for-reordering">Heuristics for reordering</h3>
+
+<ul>
+  <li>
+    <p>Reorder according to degrees: COLAMD</p>
+
+    <p>[TODO] <a href="https://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.124.1109&amp;rep=rep1&amp;type=pdf">https://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.124.1109&amp;rep=rep1&amp;type=pdf</a></p>
+  </li>
+  <li>Graph partitioning: METIS</li>
+  <li>
+    <p>A graph can be somehow partitioned into</p>
+
+    <p><img src="/assets/images/matrix_graph/dissection-vis.png" style="width:30%" alt="dissection vis">
+  <img src="/assets/images/matrix_graph/dissection-theorem.png" style="width:60%" alt="dissection theorem"></p>
+  </li>
+</ul>
+
+<h3 id="incremental-update-and-the-clique-tree">Incremental update and the clique tree</h3>
+
+<p><strong>Fact 1</strong></p>
+
+<ul>
+  <li>Variable elimination results in not only a DAG but also a chordal graph (PGM Theorem 9.8)
+    <ul>
+      <li>A <strong>chordal</strong> <strong>graph</strong> is a triangulated graph</li>
+    </ul>
+
+    <p><img src="/assets/images/matrix_graph/15.png" style="width:40%" alt="15"></p>
+  </li>
+</ul>
+
+<p><strong>Fact 2</strong></p>
+
+<ul>
+  <li>
+    <p>We can form a <strong>clique graph</strong> from a graph, by connecting max-cliques</p>
+
+    <p><img src="/assets/images/matrix_graph/16.png" style="width:40%" alt="16"></p>
+  </li>
+</ul>
+
+<p><strong>Fact 3</strong></p>
+
+<ul>
+  <li>A <strong>clique graph</strong> is a <strong>clique tree</strong> in a chordal graph</li>
+  <li>
+    <p>Trees are good for elimination or factorization esp. when the cliques are small</p>
+  </li>
+  <li>
+    <p>A clique tree depicts the global structure</p>
+
+    <p><img src="/assets/images/matrix_graph/17.png" style="width:40%" alt="17"></p>
+  </li>
+  <li>
+    <p>Each clique depicts local distributions</p>
+
+    <p><img src="/assets/images/matrix_graph/18.png" style="width:40%" alt="18"></p>
+  </li>
+  <li>
+    <p>In a clique is a dense upper triangular matrix after reducing the separator column</p>
+
+    <p><img src="/assets/images/matrix_graph/19.png" style="width:40%" alt="19"></p>
+  </li>
+</ul>
+
+<p><strong>Incremental update</strong></p>
+
+<ul>
+  <li>Identify the path from the root that contains the variables</li>
+  <li>Redo the variable elimination locally to update the <strong>clique</strong> structure
+    <ul>
+      <li>Givens rotation locally</li>
+    </ul>
+
+    <p><img src="/assets/images/matrix_graph/20.png" style="width:40%" alt="20">
+  <img src="/assets/images/matrix_graph/21.png" style="width:40%" alt="21"></p>
+
+    <p><img src="/assets/images/matrix_graph/Screen_Shot_2021-07-26_at_12.16.55_AM.png" style="width:40%" alt="Screen_Shot_2021 07 26_at_12.16.55_AM">
+  <img src="/assets/images/matrix_graph/22.png" style="width:40%" alt="22"></p>
+  </li>
+</ul>
+
+<h3 id="summary">Summary</h3>
+
+<p>Up to now, we know the connection between</p>
+
+<ul>
+  <li><strong>Matrix</strong> factorization (QR decomposition, reordering rows, locally dense triangles)</li>
+  <li>and <strong>graph</strong> topology manipulation (undirected to DAG, factor to Bayes, degree, clique)</li>
+</ul>
+
+<p>Heuristically, we know <strong>local</strong> <strong>topology</strong> (vertex degree) matters. There could be more fundamental insights.</p>
+
+<h2 id="depict-a-graph-in-matrix">Depict a graph in matrix</h2>
+
+<ul>
+  <li>We used <strong>graphics</strong> to depict graphs. They are intuitive, but not easy to analyze.</li>
+  <li>Although they are <strong>related to</strong> Jacobian matrices (in factorization), they are not equivalent.</li>
+  <li>We now use <strong>incidence matrices</strong> and <strong>graph laplacian</strong> to directly depict matrix topology.</li>
+</ul>
+
+<h3 id="incidence-matrix">Incidence matrix</h3>
+<ul>
+  <li>
+    <p>A V x E matrix, each <strong>column</strong> encode the (weighted) <strong>edge</strong> connecting 2 <strong>vertices</strong></p>
+
+    <p><img src="/assets/images/matrix_graph/23.png" style="width:30%" alt="23"></p>
+
+    <p><img src="/assets/images/matrix_graph/24.png" style="width:30%" alt="24">
+  <img src="/assets/images/matrix_graph/25.png" style="width:28%" alt="25"></p>
+  </li>
+  <li>
+    <p>Sounds familiar? A Jacobian is E x V, each <strong>row</strong> encodes a <strong>measurement</strong> connecting 2 <strong>variables</strong></p>
+
+    <p><img src="/assets/images/matrix_graph/factor-graph.png" style="width:40%" alt="factor graph"></p>
+
+    <p><img src="/assets/images/matrix_graph/factor-graph-matrix.png" style="width:40%" alt="factor graph matrix"></p>
+  </li>
+</ul>
+
+<p>There are even more similarities.</p>
+
+<h3 id="laplacian-matrix">Laplacian matrix</h3>
+
+<ul>
+  <li>Laplacian is given by \(L = D - A\), where D and A are degree and adjacency matrices. It is a V x V matrix.</li>
+  <li>Graph laplacian depicts the graph’s intrinsic connectivity at the vertices’ perspective.</li>
+  <li>
+    <p><strong>Another derivation is</strong> \(L = MM^\top\), where \(M\) is the <strong>incidence matrix.</strong></p>
+
+    <p><img src="/assets/images/matrix_graph/26.png" style="width:80%" alt="26"></p>
+  </li>
+  <li>Sounds familiar again? A Fisher Information Matrix is given by \(\Lambda = J^\top J\), where \(J\) is the Jacobian matrix.</li>
+  <li>We will revisit some special setups where \(\Lambda\) and \(L\) can be directly connected with equations.</li>
+</ul>
+
+<h3 id="conectivity-from-laplacian">Conectivity from Laplacian</h3>
+
+<ul>
+  <li>Key message: we can obtain <strong>global</strong> <strong>topology</strong> (graph <em>**</em>connectivity) of the graph via the Laplacian matrix.</li>
+  <li>Measurement 1: <strong>Algebraic connectivity / Fielder value</strong>
+    <ul>
+      <li>\(\lambda_2(L)\), where \(0 = \lambda_1 \le \cdots \le \lambda_n\)</li>
+      <li>This connecivity is 0 if the graph is disconnected; 1 if the graph is complete.</li>
+      <li>For the example above the eigen values are:
+        <ul>
+          <li>[3.33066907e-16, <strong>7.21586391e-01</strong>, 1.68256939e+00, 3.00000000e+00,
+  3.70462437e+00, 4.89121985e+00]</li>
+        </ul>
+      </li>
+      <li>Associated eigenvector:
+        <ul>
+          <li>[<strong>0.41486979,  0.30944167,  0.0692328</strong> , -0.22093352,  0.22093352,
+  -0.79354426]</li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+  <li>Measurement 2: <strong>Tree connectivity / Kirchoff’s matrix-tree theorem</strong>
+    <ul>
+      <li>Count the number of spanning trees
+        <ul>
+          <li>
+\[t(G) = \frac{1}{n} \lambda_2 \lambda_3 \cdots\lambda_n\]
+          </li>
+          <li>For the example above: 11</li>
+          <li>Proof: <a href="http://math.fau.edu/locke/Graphmat.htm">http://math.fau.edu/locke/Graphmat.htm</a></li>
+        </ul>
+      </li>
+      <li>Related: Cayley’s formula \(t(G) = n^{n-2}\) for a complete graph.</li>
+    </ul>
+  </li>
+</ul>
+
+<h3 id="reduced-laplacian">Reduced Laplacian</h3>
+
+<ul>
+  <li>Remove one selected row (vertex) and the corresponding arbitrary column (edge)</li>
+  <li>‘Corresponding to’ a Jacobian: remove a vertex or anchor a variable</li>
+  <li><strong>Algebraic connectivity: \(\lambda_1(L^r)\)</strong>
+    <ul>
+      <li>SVD / Eigenvalue decomposition</li>
+    </ul>
+  </li>
+  <li><strong>Tree connectivity: \(\det L^r\)</strong>
+    <ul>
+      <li>Relatively easy to compute, esp. for sparse matrices:
+        <ul>
+          <li>Use Cholesky decomposition, then compute the product of diagonal elements</li>
+        </ul>
+      </li>
+    </ul>
+  </li>
+</ul>
+
+<h2 id="associate-laplacian-with-information">Associate Laplacian with Information</h2>
+
+<ul>
+  <li>The simplest \(R^d\)-sync problem
+    <ul>
+      <li>We have variables \(x_j \in \mathbb{R}^d\) and measurements \(z_{ij} = x_i - x_j + \epsilon_{ij}\).</li>
+      <li>Covariance per edge is simplified to \(\sigma_{i}^2 \mathbf{I}_d\)</li>
+      <li>The Jacobian is the incidence matrix (transpose), if d=1 and the variance per edge is 1 and we discard priors</li>
+    </ul>
+
+    <p><img src="/assets/images/matrix_graph/factor-graph.png" style="width:40%" alt="factor graph">
+  <img src="/assets/images/matrix_graph/27.png" style="width:40%" alt="27"></p>
+  </li>
+  <li>
+    <p>If we take in one prior then the Jacobian is the reduced incident matrix (transpose)</p>
+
+\[z = \mathbf{M}^{r, \top} x + \epsilon\]
+  </li>
+  <li>
+    <p>If we extend to arbitrary dimension d then it becomes</p>
+
+    <p>\(z = (\mathbf{M}^r \otimes \mathbf{I}_d)^\top x + \epsilon\) (Kronecker multipler expands each 1x1 entry to a dxd block)</p>
+  </li>
+  <li>
+    <p>Then considering the variance as a diagonal weight matrix, the information matrix is given by</p>
+
+\[\Lambda = (\mathbf{M}^r \otimes \mathbf{I}_d)^\top (\mathbf{W} \otimes \mathbf{I}_d) (\mathbf{M}^r \otimes \mathbf{I}_d) = (\mathbf{M}^r \mathbf{W} \mathbf{M}^r)^\top \otimes \mathbf{I}_d = \mathbf{L}^r_w \otimes \mathbf{I}_d\]
+
+    <p>Here we are using the weighted Laplacian, where the weight per edge is given by the measurement variance.</p>
+  </li>
+  <li>
+    <p><strong>This is a very close association between Information and Laplacian matrices.</strong></p>
+
+\[\Lambda = \mathbf{L}^r_w \otimes \mathbf{I}_d\]
+  </li>
+</ul>
+
+<h3 id="e-optimal-and-albegraic-connectivity">E-Optimal and Albegraic connectivity</h3>
+
+<ul>
+  <li>Covariance is inverse information \(\mathbf{C}^{-1} \approx \Lambda = \mathbf{L}^r_w \otimes \mathbf{I}_d\)</li>
+  <li>If we apply <strong>eigenvalue decomposition</strong> to a <strong>covariance matrix</strong> C, then the <strong>max</strong> eigenvalue gives the worst case <strong>error variance (E-optimal design)</strong> among all unit directions.</li>
+  <li>
+\[\lambda_{max}(C) \approx 1 / \lambda_1(\Lambda) = 1 / \lambda_1(L_w^r)\]
+  </li>
+  <li>
+    <p>So the <strong>albebraic connectivity</strong> defines the <strong>variance error bound</strong></p>
+
+    <p><img src="/assets/images/matrix_graph/28.png" style="width:40%" alt="28"></p>
+  </li>
+</ul>
+
+<h3 id="d-criterion-and-tree-connectivity">D-criterion and Tree connectivity</h3>
+
+<ul>
+  <li>If we apply <strong>determinant</strong> to a covariance matrix C, then the value provides a scalar measure of the <strong>uncertainty (D-criterion)</strong> in the covariance matrix.</li>
+  <li>
+\[\log \det C \approx \log \det \Lambda^{-1} = - \log \det (\mathbf{L}^r_w \otimes \mathbf{I}_d) = -d \log t(G)\]
+  </li>
+  <li>So the <strong>tree connectivity</strong> gives the <strong>uncertainty estimate</strong></li>
+</ul>
+
+<p>There are extensions to less trivial 2D/3D SLAM, and corresponding corollaries. In a nutshell, <strong>graph topology</strong> and <strong>estimation uncertainty</strong> is connected via <strong>Laplacian</strong> and <strong>Fisher Information</strong>.</p>
+
+<p><img src="/assets/images/matrix_graph/29.png" style="width:40%" alt="29">
+<img src="/assets/images/matrix_graph/30.png" style="width:40%" alt="30"></p>
+
+<h3 id="topology-selection-for-a-better-d-criterion">Topology selection for a better D-criterion</h3>
+
+<p>With the empirical connection, we drop covariance now and consider <strong>only</strong> the topology or the Laplacian</p>
+
+<p>We are interested in edge selection (e.g., loop closure selection in a pose graph)</p>
+
+<p><img src="/assets/images/matrix_graph/31.png" style="width:40%" alt="31">
+<img src="/assets/images/matrix_graph/32.png" style="width:40%" alt="32"></p>
+
+<ul>
+  <li>k-ESP: Given a initial graph and several candidate edges (say potential loop closures), select at most k-edges to maximize connectivity and reduce uncertainty</li>
+  <li>\(\Delta\)-ESP: Select as few edges as possible to reach the desired information gain \(\Delta\)</li>
+</ul>
+
+<p>We know this can be computed in a batch:</p>
+
+<ul>
+  <li>Select several edges, run Cholesky of the updated Laplacian, and measure t(G) (tree connectivity)</li>
+  <li>Exact solution by evaluating in a batches is NP-hard. There are C(m, k) combinations.</li>
+</ul>
+
+<p>Can we do it incrementally by <strong>adding one edge $m_e$ in the incidence matrix</strong>?</p>
+
+<ul>
+  <li>Yes, the gain is given by \(\Delta_e = m_e^\top L^{-1} m_e\), where \(m_e\) is the additional column in the incidence matrix</li>
+  <li>
+    <p>So we can use the greedy algorithm: every time we add the edge with the max gain, then update the Laplacian</p>
+  </li>
+  <li>
+    <p>Other solutions include convex relaxation</p>
+
+\[L = L_{init} + \sum_j \pi_j L_{e_j} = MW^\pi M\]
+
+    <p><img src="/assets/images/matrix_graph/33.png" style="width:40%" alt="33"></p>
+  </li>
+  <li>
+    <p>Non-convex version</p>
+
+    <p><img src="/assets/images/matrix_graph/34.png" style="width:30%" alt="34"></p>
+  </li>
+  <li>
+    <p>Convex relaxation (can be solved with a laplacian multiplier</p>
+
+    <p><img src="/assets/images/matrix_graph/35.png" style="width:30%" alt="35"></p>
+  </li>
+  <li>In short: we know a criteria to properly select edges (loops) by (weighted) topology.</li>
+</ul>
+
+<h3 id="problems">Problems</h3>
+
+<ul>
+  <li>Can we generalize from the block diagonal covariance to general covariance? In other words, can we put more information to edges rather than a scalar weight?</li>
+  <li>Can we put noisy-or factors on edges to support multi-hypothesis inference?</li>
+  <li>Tree-connectivity is a global measurement. Can we limit it in a subgraph and consider properties in clique trees?
+    <ul>
+      <li>For a clique we can use Cayley’s formula to directly obtain tree connectivity without decomposition. can this help in connectivity measurement?</li>
+    </ul>
+  </li>
+</ul>

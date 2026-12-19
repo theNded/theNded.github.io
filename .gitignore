@@ -27,3 +27,11 @@ codekit-config.json
 .sass-cache
 _asset_bundler_cache
 _site
+
+# Local preview builds
+variants/
+
+# Private SHARP reconstructions stay outside Pages
+*.ply
+/assets/life-3d/
+__pycache__/
