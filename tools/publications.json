@@ -1,0 +1,194 @@
+[
+  {
+    "id": "depthpro2",
+    "title": "Depth Pro 2: Sharp and Temporally Consistent Metric Monocular Depth",
+    "authors": "Peiyun Hu, Marko Mihajlovic, Lyndon Duong, Lahav Lipson, Wei Dong, Amaël Delaunoy, Stephan R. Richter, Vladlen Koltun",
+    "venue": "arXiv 2026",
+    "paper": "https://arxiv.org/abs/2611.26603",
+    "code": "https://github.com/apple-aiml-research/ml-depth-pro-2",
+    "project": "https://apple-aiml-research.github.io/ml-depth-pro-2/",
+    "scholarId": "bIex4IQAAAAJ:kNdYIx-mwKoC"
+  },
+  {
+    "id": "fastframes",
+    "title": "FastFrames: Video Generation at Interactive Latency",
+    "authors": "Gene Chou, Guandao Yang, Fujun Luan, Lars Mescheder, Wei Dong, Stephan R. Richter, Vladlen Koltun",
+    "venue": "arXiv 2026",
+    "paper": "https://arxiv.org/abs/2611.23226",
+    "code": "https://github.com/apple-aiml-research/ml-fastframes",
+    "project": "https://apple-aiml-research.github.io/ml-fastframes/",
+    "scholarId": "bIex4IQAAAAJ:3fE2CSJIrl8C"
+  },
+  {
+    "id": "sharp",
+    "title": "Sharp Monocular View Synthesis in Less Than a Second",
+    "authors": "Lars Mescheder, Wei Dong, Shiwei Li, Xuyang Bai, Marcel Santos, Peiyun Hu, Bruno Lecouat, Mingmin Zhen, Amaël Delaunoy, Tian Fang, Yanghai Tsin, Stephan R. Richter, Vladlen Koltun",
+    "venue": "ICLR 2026",
+    "paper": "https://arxiv.org/abs/2512.10685",
+    "code": "https://github.com/apple/ml-sharp",
+    "project": "https://apple.github.io/ml-sharp/",
+    "scholarId": "bIex4IQAAAAJ:8k81kl-MbHgC"
+  },
+  {
+    "id": "bevrender",
+    "title": "BEVRender: Vision-based Cross-view Vehicle Registration in Off-road GNSS-denied Environment",
+    "authors": "Lihong Jin, Wei Dong, Wenshan Wang, Michael Kaess",
+    "venue": "IROS 2024",
+    "paper": "https://www.cs.cmu.edu/~kaess/pub/Jin24iros.pdf",
+    "scholarId": "bIex4IQAAAAJ:0EnyYjriUFMC"
+  },
+  {
+    "id": "thesis",
+    "title": "Large Scale Dense 3D Reconstruction via Sparse Representations",
+    "authors": "Wei Dong",
+    "venue": "CMU PhD thesis 2023",
+    "paper": "https://www.ri.cmu.edu/app/uploads/2023/06/thesis-compressed.pdf"
+  },
+  {
+    "id": "ash-mono",
+    "title": "Fast Monocular Scene Reconstruction with Global-Sparse Local-Dense Grids",
+    "authors": "Wei Dong, Chris Choy, Charles Loop, Yuke Zhu, Or Litany, Anima Anandkumar",
+    "venue": "CVPR 2023",
+    "paper": "/assets/pdf/ash-mono.pdf",
+    "code": "https://github.com/theNded/torch-ash",
+    "preprocess": "https://github.com/theNded/mini-omnidata",
+    "scholarId": "bIex4IQAAAAJ:UebtZRa9Y70C"
+  },
+  {
+    "id": "tooling",
+    "title": "A Vision-Based Sensing Framework for Adaptive Robotic Tooling of Indefinite Surfaces",
+    "authors": "Özgüç Bertuğ Capunaman, Wei Dong, Benay Gürsoy",
+    "venue": "Construction Robotics 2022",
+    "paper": "https://doi.org/10.1007/s41693-022-00081-4",
+    "scholarId": "bIex4IQAAAAJ:roLk4NBRz8UC"
+  },
+  {
+    "id": "radar",
+    "title": "Learned Depth Estimation of 3D Imaging Radar for Indoor Mapping",
+    "authors": "Ruoyang Xu, Wei Dong, Akash Sharma, Michael Kaess",
+    "venue": "IROS 2022",
+    "paper": "https://www.cs.cmu.edu/~kaess/pub/Xu22iros.pdf",
+    "code": "https://github.com/rpl-cmu/learned-depth-imaging-radar",
+    "scholarId": "bIex4IQAAAAJ:LkGwnXOMwfcC"
+  },
+  {
+    "id": "ash",
+    "title": "ASH: A Modern Framework for Parallel Spatial Hashing in 3D Perception",
+    "authors": "Wei Dong, Yixing Lao, Michael Kaess, Vladlen Koltun",
+    "venue": "TPAMI 2022",
+    "paper": "https://arxiv.org/abs/2110.00511",
+    "tutorial": "https://github.com/isl-org/Open3D/blob/main/docs/jupyter/core/hashmap.ipynb",
+    "code": "https://github.com/theNded/torch-ash",
+    "scholarId": "bIex4IQAAAAJ:eQOLeE2rZwMC"
+  },
+  {
+    "id": "range-image",
+    "title": "Revisiting LiDAR Registration and Reconstruction: A Range Image Perspective",
+    "authors": "Wei Dong, Kwonyoung Ryu, Michael Kaess, Jaesik Park",
+    "venue": "arXiv 2021",
+    "paper": "https://arxiv.org/abs/2112.02779",
+    "scholarId": "bIex4IQAAAAJ:WF5omc3nYNoC"
+  },
+  {
+    "id": "object-slam",
+    "title": "Compositional and Scalable Object SLAM",
+    "authors": "Akash Sharma, Wei Dong, Michael Kaess",
+    "venue": "ICRA 2021",
+    "paper": "https://www.cs.cmu.edu/~kaess/pub/Sharma21icra.pdf",
+    "code": "https://github.com/rpl-cmu/object-slam",
+    "scholarId": "bIex4IQAAAAJ:W7OEmFMy1HYC"
+  },
+  {
+    "id": "map-compressibility",
+    "title": "Map Compressibility Assessment for LiDAR Registration",
+    "authors": "Ming-Fang Chang, Wei Dong, Joshua Mangelson, Michael Kaess, Simon Lucey",
+    "venue": "IROS 2021",
+    "paper": "https://www.cs.cmu.edu/~kaess/pub/Chang21iros.pdf",
+    "code": "https://github.com/alliecc/compressive_benchmark",
+    "scholarId": "bIex4IQAAAAJ:ufrVoPGSRksC"
+  },
+  {
+    "id": "sgp",
+    "title": "Self-Supervised Geometric Perception",
+    "authors": "Heng Yang*, Wei Dong*, Luca Carlone, Vladlen Koltun",
+    "venue": "CVPR 2021 (Oral)",
+    "paper": "https://arxiv.org/abs/2103.03114",
+    "code": "https://github.com/theNded/SGP",
+    "scholarId": "bIex4IQAAAAJ:YsMSGLbcyi4C"
+  },
+  {
+    "id": "dgr",
+    "title": "Deep Global Registration",
+    "authors": "Chris Choy*, Wei Dong*, Vladlen Koltun",
+    "venue": "CVPR 2020 (Oral)",
+    "paper": "https://arxiv.org/abs/2004.11540",
+    "code": "https://github.com/chrischoy/DeepGlobalRegistration",
+    "scholarId": "bIex4IQAAAAJ:zYLM7Y9cAGgC"
+  },
+  {
+    "id": "surfel",
+    "title": "Surfel-Based Dense RGB-D Reconstruction with Global and Local Consistency",
+    "authors": "Yi Yang, Wei Dong, Michael Kaess",
+    "venue": "ICRA 2019",
+    "paper": "https://www.cs.cmu.edu/~kaess/pub/Yang19icra.pdf",
+    "scholarId": "bIex4IQAAAAJ:qjMakFHDy7sC"
+  },
+  {
+    "id": "sr",
+    "title": "Joint Multi-view Texture Super-resolution and Intrinsic Decomposition",
+    "authors": "Vagia Tsiminaki, Wei Dong, Martin R. Oswald, Marc Pollefeys",
+    "venue": "BMVC 2019 (Spotlight)",
+    "paper": "/assets/pdf/intrinsic-sr.pdf",
+    "scholarId": "bIex4IQAAAAJ:IjCSPb-OGe4C"
+  },
+  {
+    "id": "gpu",
+    "title": "GPU Accelerated Robust Scene Reconstruction",
+    "authors": "Wei Dong, Jaesik Park, Yi Yang, Michael Kaess",
+    "venue": "IROS 2019 (Oral)",
+    "paper": "/assets/pdf/open3d-gpu.pdf",
+    "code": "https://github.com/theNded/Open3D",
+    "scholarId": "bIex4IQAAAAJ:UeHWp8X0CEIC"
+  },
+  {
+    "id": "stereo-vo",
+    "title": "Continuous-Time Stereo Visual Odometry Based on Dynamics Model",
+    "authors": "Xin Wang, Fei Xue, Zike Yan, Wei Dong, Qiuyuan Wang, Hongbin Zha",
+    "venue": "ACCV 2018",
+    "paper": "https://doi.org/10.1007/978-3-030-20876-9_25",
+    "scholarId": "bIex4IQAAAAJ:2osOgNQ5qMEC"
+  },
+  {
+    "id": "guided-vo",
+    "title": "Guided Feature Selection for Deep Visual Odometry",
+    "authors": "Fei Xue, Qiuyuan Wang, Xin Wang, Wei Dong, Junqiu Wang, Hongbin Zha",
+    "venue": "ACCV 2018",
+    "paper": "https://arxiv.org/abs/1811.09935",
+    "scholarId": "bIex4IQAAAAJ:9yKSN-GCB0IC"
+  },
+  {
+    "id": "psdf",
+    "title": "PSDF Fusion: Probabilistic Signed Distance Function for On-the-fly 3D Data Fusion and Scene Reconstruction",
+    "authors": "Wei Dong, Qiuyuan Wang, Xin Wang, Hongbin Zha",
+    "venue": "ECCV 2018",
+    "paper": "/assets/pdf/psdf.pdf",
+    "scholarId": "bIex4IQAAAAJ:d1gkVwhDpl0C"
+  },
+  {
+    "id": "mesh",
+    "title": "An Efficient Volumetric Mesh Representation for Real-time Scene Reconstruction using Spatial Hashing",
+    "authors": "Wei Dong, Jieqi Shi, Weijie Tang, Xin Wang, Hongbin Zha",
+    "venue": "ICRA 2018",
+    "paper": "/assets/pdf/mesh.pdf",
+    "code": "https://github.com/theNded/MeshHashing",
+    "scholarId": "bIex4IQAAAAJ:u-x6o8ySG0sC"
+  },
+  {
+    "id": "eedvo",
+    "title": "Edge Enhanced Direct Visual Odometry",
+    "authors": "Xin Wang, Wei Dong, Mingcai Zhou, Renju Li, Hongbin Zha",
+    "venue": "BMVC 2016",
+    "paper": "/assets/pdf/eedvo.pdf",
+    "scholarId": "bIex4IQAAAAJ:u5HHmVD_uO8C"
+  }
+]

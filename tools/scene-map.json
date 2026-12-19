@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "scenes": {
+    "004": {
+      "sha256": "7dc2f6a4dd34a6d2f60400c9ce3264f4eba3f73e030b478709ceeec199e0fdf0",
+      "size": 66061086,
+      "transfer": 49635785
+    },
+    "022": {
+      "sha256": "a85c4388ef3214d17619c592ed194f46fbc7a93c52fd97019e09cb81b3f96ec4",
+      "size": 66061086,
+      "transfer": 49708027
+    },
+    "025": {
+      "sha256": "5cd7a88dcf67d8693b611f03ea18d47945959466b8695e650aaa6496130c6aa6",
+      "size": 66061086,
+      "transfer": 49528997
+    },
+    "060": {
+      "sha256": "6c359c490eeb29ae2627bdc0da101022f47f1eafd61321ffdc8d3eb729933703",
+      "size": 66061086,
+      "transfer": 49926131
+    },
+    "080": {
+      "sha256": "0ed1a2b8c15567a52f9fb10464e48f7e4e73ec3a0df91503f539afde9874f3a8",
+      "size": 66061086,
+      "transfer": 49708236
+    },
+    "046": {
+      "sha256": "a89aa9dfd21ed556da400f687e18bdfea402f9dd52ea8ef34de12de5c2092de2",
+      "size": 66061086,
+      "transfer": 48738222
+    },
+    "030": {
+      "sha256": "a1a714d9254f008bba0495cfe03da87fe345879f3beb339b0ee46bec94290427",
+      "size": 66061086,
+      "transfer": 49399441
+    },
+    "031": {
+      "sha256": "56c325046cc5f2b50eb2362304fd96ceb42db3f92bf0b902ef59d320b71b07f6",
+      "size": 66061086,
+      "transfer": 49207620
+    },
+    "055": {
+      "sha256": "8226443459640d745df9ef385123f17af592568aa17c36f987ebb5fc70b7c998",
+      "size": 66061086,
+      "transfer": 49890580
+    },
+    "010": {
+      "sha256": "e88e81aba3c087e00c4cb04161943a47cc163883e3dec87e5c5bf267ce765d2b",
+      "size": 66061086,
+      "transfer": 49065643
+    },
+    "035": {
+      "sha256": "f6c05bbe6c05409215ce1d4ae37e7fb9e954ee8cd9df22a57fc3fa8fd364d010",
+      "size": 66061086,
+      "transfer": 49710033
+    },
+    "073": {
+      "sha256": "5b91554164f3ff6ea457102a7b97ec750acc9d9887c9b06e3d02767d16c1b86c",
+      "size": 66061086,
+      "transfer": 49895566
+    },
+    "036": {
+      "sha256": "a864f050ea4d750bc23f2c2a0479d79514bd39b136506e6e118444ada179b2da",
+      "size": 66061086,
+      "transfer": 49373389
+    },
+    "072": {
+      "sha256": "6710eeff0610a3dfb4622f8bad2f390993cc03b22c4ba328353063aed242beb9",
+      "size": 66061086,
+      "transfer": 49585140
+    }
+  }
+}

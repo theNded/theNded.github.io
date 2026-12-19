@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wei Dong · Design previews</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/mark.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/assets/mark.svg?v=handwriting">
+<style>
+*{box-sizing:border-box}
+body{margin:0;display:flex;flex-direction:column;height:100vh;height:100dvh;background:#dbdddf;font:14px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{display:grid;grid-template-columns:1fr auto 1fr;padding:10px 24px;align-items:center;background:#202222;color:#fff}
+strong{font-weight:570;letter-spacing:-.015em}
+nav,.sizes{display:flex;gap:5px}
+button,a{border:none;border-radius:5px;font:inherit;font-weight:500;background:transparent;cursor:pointer;text-decoration:none;color:#d1d3d3;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:35px;height:35px}
+nav button{padding:0 17px}
+button:hover,a:hover{color:white;background:#393b3b}
+button[aria-pressed=true]{background:#f9f9f6;color:#191b1b}
+button small{font:12px "SFMono-Regular",Consolas,monospace;opacity:.7}
+.sizes{justify-content:flex-end}
+svg{height:18px;width:18px;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:none}
+main{display:grid;place-items:center;flex:1;min-height:0}
+iframe{display:block;border:0;width:100%;height:100%;background:white}
+.phone iframe{width:min(390px,100%);height:min(844px,100%);box-shadow:0 10px 50px #10141b24}
+@media (max-width:820px){header{display:flex;justify-content:space-between;padding:9px 12px}strong{display:none}nav button{padding-inline:11px}}
+@media (max-width:560px){.sizes button{display:none}nav button{font-size:13px;padding-inline:8px;gap:6px}nav{gap:2px}}
+@media (max-width:365px){button small{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <strong>dongwei.info &nbsp; / &nbsp; Design previews</strong>
+  <nav aria-label="Design">
+    <button data-design="folio"><small>A</small> Folio</button>
+    <button data-design="darkroom"><small>B</small> Darkroom</button>
+    <button data-design="index"><small>C</small> Index</button>
+  </nav>
+  <div class="sizes">
+    <button title="Full width" aria-label="Full width" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4m-5 0h10"/></svg></button>
+    <button title="Phone width" aria-label="Phone width" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg></button>
+    <a target="_blank" rel="noopener" title="Open preview in a new tab" aria-label="Open preview in a new tab"><svg viewBox="0 0 24 24"><path d="M14 3h7v7M21 3 10 14M9 5H4v15h15v-5"/></svg></a>
+  </div>
+</header>
+<main><iframe title="Website preview"></iframe></main>
+<script>
+const frame = document.querySelector('iframe');
+const tabs = [...document.querySelectorAll('nav button')];
+const sizes = [...document.querySelectorAll('.sizes button')];
+const expand = document.querySelector('.sizes a');
+let path = '';
+function switchDesign(style) {
+  tabs.forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.design===style));
+  const route = '/variants/'+style+'/'+path;
+  frame.src = route;
+  expand.href = route;
+}
+frame.onload = () => {
+  const route = frame.contentWindow.location.pathname;
+  path = route.split('/').slice(3).join('/');
+  expand.href = route;
+  for(const link of frame.contentDocument.links) {
+    if(link.origin!==location.origin || link.pathname.endsWith('.pdf')) {
+      link.target = '_blank';
+      link.rel = 'noopener';
+    }
+  }
+};
+tabs.forEach(btn=>btn.onclick=()=>switchDesign(btn.dataset.design));
+sizes.forEach((btn,i)=>btn.onclick=()=>{
+  document.body.classList.toggle('phone',i===1);
+  sizes.forEach((s,j)=>s.setAttribute('aria-pressed',i===j));
+});
+switchDesign('darkroom');
+</script>
+</body>
+</html>
