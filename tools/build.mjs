@@ -204,7 +204,7 @@ function row(p) {
 }
 function archive(heading='h1') {
   return `<section class="archive">
-    <div class="section-head"><${heading}>Publications</${heading}>${external(scholar,'Google Scholar')}</div>
+    <div class="section-head"><${heading}>Publications</${heading}></div>
     <div class="filters" hidden>
       <label class="search">${icon('search')}<input type="search" placeholder="Search by title, author, venue or year" aria-label="Search publications"></label>
       <label><input type="checkbox" id="has-code"> With code</label>
@@ -251,14 +251,12 @@ function intro(style, heading='h1') {
     <section><h2>Research</h2>
       <p>${current} ${research}</p>
       <p>${education}</p>
-      ${social}
     </section>
     ${news}
   </div>`;
   return `<div class="intro">
     <h1>Wei Dong</h1>
     <p>${current}</p><p>${research}</p>
-    ${social}
   </div>`;
 }
 const personal = style => `<div class="life-notes">
@@ -294,7 +292,7 @@ function build(style,root) {
     const nav = pages.map(([href,label])=>`<a href="${root}${href}"${href===path || (href==='blog/' && path.startsWith(href))?' aria-current="page"':''}>${label}</a>`).join('');
     const branding = indexed ? `<div class="identity">${intro(style,home?'h1':'div')}</div>` :
       `<a href="${root}" class="brand" aria-label="Wei Dong, home">${logo}${dark ? (home?'<h1>Wei Dong</h1>':'<b>Wei Dong</b>') : ''}<span lang="zh">董未</span></a>`;
-    const header = `<header>${branding}<nav>${nav}</nav>${indexed?social:''}</header>`;
+    const header = `<header>${branding}<nav>${nav}</nav></header>`;
     write('.'+root+path+'index.html',`<!doctype html>
 <html lang="en" data-design="${style}">
 <head>
@@ -313,7 +311,7 @@ function build(style,root) {
 <div class="wrap" id="top">
   ${header}
   <main id="main">${main}</main>
-  <footer><span>© Wei Dong</span>${indexed?'':social}<a href="#top" class="up">Back to top ↑</a></footer>
+  <footer><span>© Wei Dong</span>${social}<a href="#top" class="up">Back to top ↑</a></footer>
 </div>
 ${home?`<script type="application/json" id="scenes">${JSON.stringify(scenes)}</script>`:''}
 ${viewer?dialog+sceneMap(path==='life/'):''}

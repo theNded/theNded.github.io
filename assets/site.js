@@ -36,7 +36,8 @@ function publications(section) {
 
 function carousel(figure, scenes) {
   const button = $('.open',figure);
-  const poster = $('.photo',button);
+  let poster = $('.photo',button);
+  let target = +button.dataset.view, pending;
   const picks = all('[data-pick]',figure);
   const strip = $('.filmstrip',figure);
   function centerPick() {
@@ -44,31 +45,60 @@ function carousel(figure, scenes) {
     if (!active || !strip.clientWidth) return;
     strip.scrollLeft = active.offsetLeft + (active.offsetWidth - strip.clientWidth)/2;
   }
-  function show(idx) {
+  function cancel() {
+    if (!pending) return;
+    pending.removeAttribute('src');
+    pending.removeAttribute('srcset');
+    pending = null;
+    target = +button.dataset.view;
+    button.removeAttribute('aria-busy');
+  }
+  async function show(idx) {
     const i = (idx + scenes.length) % scenes.length;
+    if (i===target) return;
+    cancel();
+    if (i===+button.dataset.view) return;
+    target = i;
+    button.setAttribute('aria-busy','true');
+    // Keep the visible photo and its crop together until the new pixels are ready.
     const {id,alt,desktop,phone,srcset,spatial} = scenes[i];
+    const next = pending = new Image();
+    next.className = 'photo';
+    next.sizes = poster.sizes;
+    next.srcset = srcset;
+    next.src = '/assets/life/'+id+'.webp';
+    next.style.setProperty('--desktop',desktop);
+    next.style.setProperty('--phone',phone);
+    next.alt = alt;
+    try {
+      await next.decode();
+    } catch {
+      if (pending===next) cancel();
+      return;
+    }
+    if (pending!==next) return;
+    pending = null;
+    poster.replaceWith(next);
+    poster = next;
     button.dataset.view = i;
-    poster.srcset = srcset;
-    poster.src = '/assets/life/'+id+'.webp';
-    poster.style.setProperty('--desktop',desktop);
-    poster.style.setProperty('--phone',phone);
-    poster.alt = alt;
+    button.removeAttribute('aria-busy');
     for (const label of all('[data-spatial]',button)) {
       label.hidden = label.dataset.spatial!==String(spatial);
     }
     $('.counter',figure).textContent = number(i+1)+' / '+number(scenes.length);
     picks.forEach((el,j)=>el.setAttribute('aria-pressed',i===j));
-    if (picks.includes(document.activeElement)) picks[i].focus({preventScroll:true});
     centerPick();
   }
   if (strip) new ResizeObserver(centerPick).observe(strip);
-  for(const btn of all('[data-step]',figure)) btn.onclick = () => show(+button.dataset.view + +btn.dataset.step);
+  button.addEventListener('click',cancel);
+  for(const btn of all('[data-step]',figure)) btn.onclick = () => show(target + +btn.dataset.step);
   for(const btn of picks) btn.onclick = () => show(+btn.dataset.pick);
   figure.addEventListener("scene", event => show(event.detail));
   figure.onkeydown = e => {
     if(e.key==='ArrowRight' || e.key==='ArrowLeft') {
       e.preventDefault();
-      show(+button.dataset.view + (e.key==='ArrowRight'?1:-1));
+      show(target + (e.key==='ArrowRight'?1:-1));
+      if (picks.includes(document.activeElement)) picks[target].focus({preventScroll:true});
     }
   };
 }
