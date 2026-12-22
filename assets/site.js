@@ -34,6 +34,59 @@ function publications(section) {
   filter();
 }
 
+function publicationPreviews(section) {
+  const videos = all('.cover video',section);
+  const toggle = $('.preview-toggle',section);
+  if (!videos.length || !('IntersectionObserver' in window) || !videos[0].canPlayType('video/mp4')) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce), (prefers-reduced-data: reduce)');
+  const visible = new Set();
+  const preferStills = () => reduced.matches || !!navigator.connection?.saveData;
+  let paused = preferStills();
+
+  function update() {
+    toggle.title = paused ? 'Play publication previews' : 'Pause publication previews';
+    toggle.setAttribute('aria-label',toggle.title);
+    toggle.classList.toggle('paused',paused);
+    for (const video of videos) {
+      if (paused || document.hidden || $('#scene')?.open || !visible.has(video)) {
+        video.pause();
+        continue;
+      }
+      // Leave just the poster on screen until this preview is in view.
+      if (!video.src) video.src = video.dataset.src;
+      if (video.paused && !video.error) video.play().catch(error=>{
+        if (error.name==='NotAllowedError' && !paused) {
+          paused = true;
+          update();
+        }
+      });
+    }
+  }
+  const observer = new IntersectionObserver(entries=>{
+    for (const entry of entries) {
+      if (entry.isIntersecting) visible.add(entry.target);
+      else visible.delete(entry.target);
+    }
+    update();
+  });
+  for (const video of videos) {
+    const poster = $('img',video.parentElement);
+    video.onplaying = ()=>{ poster.hidden = true; };
+    video.onerror = ()=>{
+      video.pause();
+      poster.hidden = false;
+      toggle.hidden = videos.every(clip=>clip.error);
+    };
+    observer.observe(video);
+  }
+  toggle.onclick = ()=>{ paused = !paused; update(); };
+  reduced.onchange = ()=>{ paused = preferStills(); update(); };
+  document.addEventListener('visibilitychange',update);
+  $('#scene')?.addEventListener('toggle',update);
+  update();
+  toggle.hidden = false;
+}
+
 function carousel(figure, scenes) {
   const button = $('.open',figure);
   let poster = $('.photo',button);
@@ -347,6 +400,7 @@ function album(section, show, packs) {
 }
 
 if ($('.archive')) publications($('.archive'));
+if ($('.selected')) publicationPreviews($('.selected'));
 if ($('#scene')) {
   const show = sceneViewer($('#scene'));
   const packs = JSON.parse($('#scene-map')?.textContent || 'null');

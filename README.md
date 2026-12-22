@@ -28,10 +28,18 @@ Review [the root](http://127.0.0.1:8765/) and include the generated files when c
 
 ## Edit content
 
-- Publications live in tools/publications.json, newest first. The archive is a static snapshot of [Google Scholar](https://scholar.google.com/citations?user=bIex4IQAAAAJ) with patents excluded, plus the CMU thesis. Each Scholar entry keeps its citation ID for future updates. The featured list in tools/build.mjs controls the homepage selections, each with an image in assets/thumbs/ID.webp. The id is also the stable anchor and legacy URL slug. Titles link to the project when available. The archive links to the paper and any public code. The author toggle exposes credits and additional resources.
+- Publications live in tools/publications.json, newest first. The archive is a static snapshot of [Google Scholar](https://scholar.google.com/citations?user=bIex4IQAAAAJ) with patents excluded, plus the CMU thesis. Each Scholar entry keeps its citation ID for future updates. The featured list in tools/build.mjs controls the homepage selections. The id is also the stable anchor and legacy URL slug. Titles link to the project when available. The archive links to the paper and any public code. The author toggle exposes credits and additional resources.
 - Biography, navigation and the browser title live in tools/build.mjs. The two original notes are HTML fragments under tools/notes/. Only the factor graph note loads MathJax from a CDN.
 - The order in `tools/home-scenes.json` sets the Home rotation. The first photo opens the page. Each entry references a Life photo ID and includes alt text and two independent framing positions. `desktop` and `phone` each hold horizontal and vertical percentages for CSS `object-position`. The phone position applies at 800 pixels and below.
 - Styling and interactions live in assets/site.css and assets/site.js. The WebGL 2 renderer in assets/splats.js loads on demand. The home and publication pages use locally hosted fonts.
+
+### Publication previews
+
+For each featured paper, put a silent H.264 loop and its first frame in `assets/thumbs/ID.mp4` and `assets/thumbs/ID.webp`. Keep the same aspect ratio for the video and its poster. Each 3:2 card fits the full frame without cropping. Only visible previews load video. Readers who prefer reduced motion or data saving see the poster until they press play.
+
+- [Depth Pro 2](https://apple-aiml-research.github.io/ml-depth-pro-2/) pairs Vladlen Koltun’s [plaza footage](https://apple-aiml-research.github.io/ml-depth-pro-2/assets/videos/clips/birds_plaza/source.mp4?v=515a763c) with the corresponding [depth prediction](https://apple-aiml-research.github.io/ml-depth-pro-2/assets/videos/clips/birds_plaza/ours.mp4?v=515a763c).
+- [FastFrames](https://apple-aiml-research.github.io/ml-fastframes/#interactive-demo) shows the right side of the RealWonder lantern drag at 1m23s in the interactive demo.
+- [SHARP](https://apple.github.io/ml-sharp/) uses a camera loop rendered from Life scene 010 with the site’s Gaussian viewer. The preview needs no WebGL or scene downloads.
 
 ## Life and hosting
 
