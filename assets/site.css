@@ -66,14 +66,20 @@ figcaption{justify-content:space-between;margin-top:12px;gap:16px}
 .arrows button:hover{border-color:var(--ink);background:var(--ink);color:var(--bg)}
 .section-head{justify-content:space-between;gap:12px;margin-bottom:30px}
 .selected{border-top:1px solid var(--line);padding-top:46px}
+.preview-heading{position:relative;padding-right:38px}
+.preview-toggle{position:absolute;right:0;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;color:var(--muted);font-size:14px}
+.preview-toggle:hover{border-color:currentColor;color:var(--ink)}
+.preview-toggle.paused svg:first-child,.preview-toggle:not(.paused) svg:last-child{display:none}
 .section-head a{font-size:15px;font-weight:500;gap:10px}
 .section-head a svg{color:var(--accent);width:1.3em;height:1.3em;stroke-width:1.6}
 .tiles,.triptych{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.45%}
 .tile{display:flex;flex-direction:column}
-.cover{display:block;width:100%;aspect-ratio:3/2;overflow:hidden;border-radius:4px;margin-bottom:18px}
+.cover{display:block;position:relative;width:100%;aspect-ratio:3/2;overflow:hidden;border-radius:4px;margin-bottom:18px}
 .tile .details{flex:1;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
 .tile:focus-within .cover,.tile:hover .cover{outline:1px solid var(--accent);outline-offset:3px}
-.cover img,.triptych img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .55s}
+.cover video,.cover img{display:block;width:100%;height:100%;object-fit:contain;background:#090909;pointer-events:none}
+.cover img{position:absolute;inset:0}
+.triptych img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .55s}
 .tile h3{font-size:clamp(18px,1.57vw,23px);margin:9px 0 16px;line-height:1.25}
 .tile .resources{margin-top:auto}
 .resources{font-size:14px;gap:16px}
@@ -271,7 +277,8 @@ dialog::backdrop{background:#111210}
   [data-design="darkroom"] .selected{padding-top:30px}
   .home-text{grid-template-columns:1fr;gap:32px;margin:32px 0}
   .home-text p{font-size:16px}
-  .home-text h2,[data-design="darkroom"] .selected h2{font-size:22px;margin-bottom:16px}
+  .home-text h2{font-size:22px;margin-bottom:16px}
+  [data-design="darkroom"] .selected h2{font-size:min(6vw,22px)}
   .home-text .news p{font-size:15px}
   [data-design="darkroom"] .arrows button{width:37px;height:37px}
   [data-design="index"] .wrap{display:flex;padding-top:32px}
@@ -297,7 +304,6 @@ dialog::backdrop{background:#111210}
   [data-design="darkroom"] .gallery .action{bottom:23px;font-size:13px;padding:9px 12px}
   [data-design="darkroom"] figcaption{bottom:24px;gap:12px}
   [data-design="darkroom"] .filmstrip{display:none}
-  [data-design="darkroom"] .selected h2{margin:0}
   [data-design="darkroom"] .row h3{font-size:16px}
   header{height:69px}
   nav,[data-design="index"] nav{font-size:14px;gap:clamp(13px,4vw,22px)}
@@ -332,6 +338,10 @@ dialog::backdrop{background:#111210}
   .note ul,.note ol{padding-left:20px}
   [data-design="index"] .section-head{gap:7px;margin-bottom:18px}
   [data-design="index"] .section-head h2{font-size:22px}
+}
+@media(max-width:440px){
+  .selected .section-head{align-items:center;gap:8px}
+  .selected .section-head a span span{display:none}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;scroll-behavior:auto!important}

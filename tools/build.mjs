@@ -216,12 +216,17 @@ function archive(heading='h1') {
   </section>`;
 }
 function selected(root) {
-  return `<section class="selected">
-    <div class="section-head"><h2>Selected publications</h2>
-      <a href="${root}publication/">All publications ${icon('right')}</a></div>
+  return `<section class="selected" id="selected-publications">
+    <div class="section-head">
+      <div class="preview-heading">
+        <h2>Selected publications</h2>
+        <button type="button" class="preview-toggle" hidden>${icon('pause')}${icon('play')}</button>
+      </div>
+      <a href="${root}publication/" aria-label="All publications"><span>All<span> publications</span></span> ${icon('right')}</a></div>
     <div class="tiles">${featured.map(item=>`
       <article class="tile">
         <a class="cover" href="${item.project||item.paper}" aria-hidden="true" tabindex="-1">
+          <video muted loop playsinline preload="none" data-src="/assets/thumbs/${item.id}.mp4"></video>
           <img src="/assets/thumbs/${item.id}.webp" alt="">
         </a>
         <div class="details">
