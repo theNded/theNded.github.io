@@ -122,8 +122,32 @@ figcaption{justify-content:space-between;margin-top:12px;gap:16px}
 .note li{margin-block:6px}
 
 /* Darkroom */
-[data-design="darkroom"]{--bg:#151615;--ink:#efefeb;--muted:#b7b8b3;--line:#383b38;--accent:#e7d49a;--display:var(--sans);--weight:480;--max:1200px;color-scheme:dark}
+[data-design="darkroom"]{
+  --display:var(--sans);--weight:480;--max:1200px;
+  --bg:#151615;--ink:#efefeb;--muted:#b7b8b3;--line:#383b38;--accent:#e7d49a;
+  --copy:#c7c9c6;color-scheme:dark
+}
+@supports (color:light-dark(white,black)){
+  [data-design="darkroom"]{
+    color-scheme:light dark;
+    --bg:light-dark(#faf9f6,#151615);
+    --ink:light-dark(#252621,#efefeb);
+    --copy:light-dark(#40423d,#c7c9c6);
+    --muted:light-dark(#595c54,#b7b8b3);
+    --line:light-dark(#dbdbd3,#383b38);
+    --accent:light-dark(#815c21,#e7d49a)
+  }
+  [data-theme="light"]{color-scheme:light}
+  [data-theme="dark"]{color-scheme:dark}
+  /* Keep controls over the photographs legible in either theme. */
+  [data-design="darkroom"] .home :is(.brand,nav,.theme summary,.hero){color-scheme:dark}
+  [data-design="darkroom"] .note pre{background:light-dark(#eeede7,#202224);color:light-dark(#2e322d,#f1f3ef)}
+  [data-design="darkroom"] .note :is(.k,.kn){color:light-dark(#923c22,#e9a287)}
+  [data-design="darkroom"] .note :is(.s,.s2){color:light-dark(#306044,#a1c6a2)}
+}
+[data-design="darkroom"] .search input::placeholder{color:var(--muted);opacity:1}
 [data-design="darkroom"] header{height:80px}
+[data-design="darkroom"] header nav{margin-left:auto}
 [data-design="darkroom"] .home header{position:absolute;top:0;width:min(calc(100% - 2 * var(--side)),var(--max));z-index:2;color:white;border:0}
 [data-design="darkroom"] .home nav{color:#fffe}
 [data-design="darkroom"] .brand{gap:10px}
@@ -131,6 +155,27 @@ figcaption{justify-content:space-between;margin-top:12px;gap:16px}
 [data-design="darkroom"] .brand span{font-size:16px;opacity:.78;font-weight:400;letter-spacing:.07em}
 [data-design="darkroom"] .logo{width:35px;height:35px}
 [data-design="darkroom"] .home .logo{filter:drop-shadow(0 1px 2px #0007)}
+.theme{position:relative;z-index:3;margin-left:clamp(12px,2.2vw,32px);margin-right:-9px}
+@supports not (color:light-dark(white,black)){
+  .theme{display:none}
+}
+.theme summary{display:grid;place-items:center;width:38px;height:38px;list-style:none;cursor:pointer;border-radius:50%;color:var(--muted)}
+.theme summary::-webkit-details-marker{display:none}
+.theme summary:not([title]){visibility:hidden}
+.theme summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.theme summary svg{width:20px;height:20px}
+.theme summary:hover,.theme[open] summary{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)}
+.home .theme summary{color:#fffe}
+.home .theme summary:hover,.home .theme[open] summary{background:#ffffff24}
+.theme-options{position:absolute;right:0;top:calc(100% + 7px);width:154px;padding:5px;border-radius:10px;
+  background:light-dark(#fffefa,#20211f);border:1px solid var(--line);box-shadow:0 6px 22px #0002}
+.theme-options button{display:grid;grid-template-columns:18px 1fr 16px;align-items:center;gap:11px;
+  width:100%;padding:10px 12px;border-radius:6px;text-align:left;color:var(--ink);font-size:14px;font-weight:490}
+.theme-options button:hover,.theme-options button:focus-visible{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.theme-options button:focus-visible{outline-offset:-2px}
+.theme-options svg{width:18px;height:18px}
+.theme-options button[aria-pressed="true"]{color:var(--accent)}
+.theme-options button[aria-pressed="false"] svg:last-child{visibility:hidden}
 [data-design="darkroom"] .hero{height:clamp(400px,53svh,660px);position:relative;display:block;padding:0;color:white}
 [data-design="darkroom"] .gallery{position:absolute;inset:0}
 [data-design="darkroom"] .gallery .open{position:absolute;width:100vw;max-width:none;left:50%;transform:translateX(-50%);inset-block:0;height:100%;border-radius:0;aspect-ratio:auto}
@@ -148,7 +193,7 @@ figcaption{justify-content:space-between;margin-top:12px;gap:16px}
 .filmstrip img{width:100%;height:100%;object-fit:cover}
 .home-text{display:grid;grid-template-columns:1.7fr 1fr;gap:8%;margin:46px 0 43px}
 .home-text h2,[data-design="darkroom"] .selected h2{font-size:24px;letter-spacing:-.032em;font-weight:480;margin-bottom:22px}
-.home-text p,.news p{font-size:17px;line-height:1.68;letter-spacing:-.008em;color:#c7c9c6;margin-bottom:14px}
+.home-text p,.news p{font-size:17px;line-height:1.68;letter-spacing:-.008em;color:var(--copy);margin-bottom:14px}
 .home-text p a,.news a,.identity a,.intro p a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:.2em;text-decoration-thickness:1px}
 .home-text p a:hover,.news a:hover,.identity a:hover,.intro p a:hover{color:var(--accent);text-decoration-color:currentColor}
 .news p{display:flex;align-items:baseline;gap:17px;font-size:15px;line-height:1.58;margin-bottom:12px;color:var(--muted)}
@@ -296,6 +341,9 @@ dialog::backdrop{background:#111210}
 }
 @media(max-width:560px){
   .brand span{display:none}
+  .theme{margin-left:7px}
+  .theme summary{width:34px}
+  .theme summary svg{width:18px;height:18px}
   [data-design="darkroom"] header{height:67px}
   [data-design="darkroom"] .brand{gap:6px;white-space:nowrap}
   [data-design="darkroom"] .brand :is(h1,b){font-size:16px}
@@ -347,7 +395,10 @@ dialog::backdrop{background:#111210}
   *,*::before,*::after{transition:none!important;scroll-behavior:auto!important}
 }
 @media(max-width:365px){
+  [data-design="darkroom"] .brand{gap:4px}
+  [data-design="darkroom"] .brand :is(h1,b){font-size:14px}
   [data-design="darkroom"] .brand .logo{width:22px;height:22px}
+  .theme{margin-left:3px}
   [data-design="darkroom"] nav{gap:9px;font-size:12px}
   [data-design="darkroom"] figcaption{gap:10px}
   .filters{gap:10px}
@@ -416,6 +467,18 @@ dialog::backdrop{background:#111210}
 #scene.album-view .viewer-top .arrows button:hover{background:#333}
 #scene.album-view .viewer-top .arrows button{border:none}
 #scene.album-view .viewer-tools .hint{color:#c7c7c7}
+@supports (color:light-dark(white,black)){
+  [data-design="darkroom"] dialog{
+    --accent:light-dark(#815c21,#f7d890);
+    --line:light-dark(#25262140,#ffffff40);
+    background:light-dark(#f4f3ef,#111210);color:light-dark(#252621,#fafaf8)
+  }
+  [data-design="darkroom"] dialog::backdrop{background:light-dark(#f4f3ef,#111210)}
+  [data-design="darkroom"] #scene :is(.viewer-top strong,.viewer-top a,.viewer-tools .hint){color:var(--muted)}
+  [data-design="darkroom"] #scene button:hover{background:light-dark(#e4e3dc,#333)}
+  [data-design="darkroom"] #scene .modes button[aria-pressed=true]{background:light-dark(#2d2e28,#f2f1ec);color:light-dark(#fff,#222)}
+  [data-design="darkroom"] #scene .enter-3d{border-color:light-dark(#25262170,#fff7)}
+}
 @media(max-height:520px) and (orientation:landscape){
   #scene.album-view .stage{--stage-height:calc(100dvh - 98px)}
 }
@@ -445,5 +508,6 @@ dialog::backdrop{background:#111210}
   [data-gallery="3d"] svg{display:none}
 }
 @media(max-width:345px){
+  [data-design="darkroom"] .wrap header{width:calc(100vw - 24px);margin-left:calc(12px - var(--side))}
   [data-design="darkroom"] nav{gap:8px}
 }

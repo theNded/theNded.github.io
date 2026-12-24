@@ -8,6 +8,12 @@
   <link rel="canonical" href="https://dongwei.info/blog/graph-matrix/">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/mark.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/mark.svg?v=handwriting">
+  <script>
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/site.js" type="module"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
@@ -24,7 +30,14 @@
     <path d="M838 1168 C864 1167 892 1188 916 1203 C953 1229 976 1248 1010 1254 C1060 1276 1121 1306 1186 1310 Q1206 1312 1195 1329 C1188 1337 1122 1331 1101 1327 C1047 1316 1027 1303 997 1294 C954 1278 924 1256 891 1233 C863 1214 830 1185 838 1168Z"/>
   </g>
 </svg>
-<b>Wei Dong</b><span lang="zh">董未</span></a><nav><a href="/">Home</a><a href="/publication/">Publications</a><a href="/blog/" aria-current="page">Notes</a><a href="/life/">Life</a></nav></header>
+<b>Wei Dong</b><span lang="zh">董未</span></a><nav><a href="/">Home</a><a href="/publication/">Publications</a><a href="/blog/" aria-current="page">Notes</a><a href="/life/">Life</a></nav><details class="theme">
+    <summary aria-label="Color theme"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/></svg></summary>
+    <div class="theme-options" role="group" aria-label="Color theme">
+      <button type="button" value="light"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><circle cx="12" cy="12" r="4.2"/><path d="M12 1.5v2.4m0 16.2v2.4M1.5 12h2.4m16.2 0h2.4M4.6 4.6l1.7 1.7m11.4 11.4 1.7 1.7M4.6 19.4l1.7-1.7M17.7 6.3l1.7-1.7"/></svg>Light<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="m5 12 4.5 4.5L19 7"/></svg></button>
+      <button type="button" value="dark"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M20.8 14.3A9.1 9.1 0 0 1 9.7 3.2a9.1 9.1 0 1 0 11.1 11.1Z"/></svg>Dark<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="m5 12 4.5 4.5L19 7"/></svg></button>
+      <button type="button" value="system"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/></svg>System<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="m5 12 4.5 4.5L19 7"/></svg></button>
+    </div>
+  </details></header>
   <main id="main"><article class="note"><a href="/blog/">← Notes</a><h1>Upon Matrix and Graph Representations of Factor Graphs</h1><time>October 17, 2021</time>
 <h2 id="motivation">Motivation</h2>
 <ul>
