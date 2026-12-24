@@ -26,6 +26,12 @@ node tools/build.mjs index
 
 Review [the root](http://127.0.0.1:8765/) and include the generated files when committing the design. The origin is the domain root, so use HTTP instead of opening index.html as a local file.
 
+## Color themes
+
+In Darkroom, the icon beside Life opens the color theme menu. System follows the device appearance and responds to changes while the page is open. Light and Dark override it for this browser across pages and tabs. Choosing System clears the saved preference. The controls over the homepage photograph stay light for contrast.
+
+The palettes in `assets/site.css` use CSS `light-dark()`. Browsers without support retain the original dark design. The small script in `tools/build.mjs` restores the preference before the page paints. Rebuild the static pages after changing the header.
+
 ## Edit content
 
 - Publications live in tools/publications.json, newest first. The archive is a static snapshot of [Google Scholar](https://scholar.google.com/citations?user=bIex4IQAAAAJ) with patents excluded, plus the CMU thesis. Each Scholar entry keeps its citation ID for future updates. The featured list in tools/build.mjs controls the homepage selections. The id is also the stable anchor and legacy URL slug. Titles link to the project when available. The archive links to the paper and any public code. The author toggle exposes credits and additional resources.

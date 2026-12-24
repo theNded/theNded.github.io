@@ -80,6 +80,10 @@ const icons = {
   cube: '<path d="m12 1.8 9 5v10.4l-9 5-9-5V6.8zM3 6.8l9 5 9-5M12 12v10"/>',
   close: '<path d="M5 5l14 14M19 5 5 19"/>',
   reset: '<path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/>',
+  light: '<circle cx="12" cy="12" r="4.2"/><path d="M12 1.5v2.4m0 16.2v2.4M1.5 12h2.4m16.2 0h2.4M4.6 4.6l1.7 1.7m11.4 11.4 1.7 1.7M4.6 19.4l1.7-1.7M17.7 6.3l1.7-1.7"/>',
+  dark: '<path d="M20.8 14.3A9.1 9.1 0 0 1 9.7 3.2a9.1 9.1 0 1 0 11.1 11.1Z"/>',
+  system: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/>',
+  check: '<path d="m5 12 4.5 4.5L19 7"/>',
   search: '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
   mail: '<rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/>',
   expand: '<path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/>',
@@ -87,6 +91,19 @@ const icons = {
   pause: '<path d="M8 4v16M16 4v16" stroke-width="3"/>'
 };
 const icon = k => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">${icons[k]}</svg>`;
+// Apply a saved override before the stylesheet paints. System needs no override.
+const themeInit = `<script>
+    try {
+      const theme = localStorage.getItem('theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>`;
+const themePicker = `<details class="theme">
+    <summary aria-label="Color theme">${icon('system')}</summary>
+    <div class="theme-options" role="group" aria-label="Color theme">
+      ${['Light','Dark','System'].map(label=>`<button type="button" value="${label.toLowerCase()}">${icon(label.toLowerCase())}${label}${icon('check')}</button>`).join('\n      ')}
+    </div>
+  </details>`;
 // The standalone SVG adapts to the browser. In the header it inherits the site theme.
 const logo = read('assets/mark.svg').replace(/<style>[\s\S]*?<\/style>\s*/, '')
   .replace('<svg ','<svg aria-hidden="true" class="logo" ');
@@ -103,11 +120,11 @@ const image = (i,sizes) => {
   const {id,alt,desktop,phone,srcset} = scenes[i];
   return `<img class="photo" src="/assets/life/${id}.webp" srcset="${srcset}" sizes="${sizes}" style="--desktop:${desktop};--phone:${phone}" alt="${alt}" ${i?'loading="lazy"':'fetchpriority="high"'}>`;
 };
-const carousel = (i, dark) => `<figure class="gallery">
-  <button class="open" data-view="${i}">${image(i,dark?'100vw':'(max-width: 800px) 94vw, 52vw')}${photoButton(i)}</button>
+const carousel = (i, darkroom) => `<figure class="gallery">
+  <button class="open" data-view="${i}">${image(i,darkroom?'100vw':'(max-width: 800px) 94vw, 52vw')}${photoButton(i)}</button>
   <figcaption${scenes.length===1?' hidden':''}>
     <span class="counter" aria-live="polite">${number(i+1)} / ${number(scenes.length)}</span>
-    ${dark ? `<span class="filmstrip">${scenes.map(({id,alt,desktop},j)=>`<button data-pick="${j}" aria-label="${alt}" aria-pressed="${j===i}"><img alt="" style="object-position:${desktop}" src="/assets/scenes/${id}-thumb.webp" loading="lazy" fetchpriority="low"></button>`).join('')}</span>`:''}
+    ${darkroom ? `<span class="filmstrip">${scenes.map(({id,alt,desktop},j)=>`<button data-pick="${j}" aria-label="${alt}" aria-pressed="${j===i}"><img alt="" style="object-position:${desktop}" src="/assets/scenes/${id}-thumb.webp" loading="lazy" fetchpriority="low"></button>`).join('')}</span>`:''}
     ${arrows}
   </figcaption>
 </figure>`;
@@ -290,14 +307,14 @@ const personal = style => `<div class="life-notes">
 const siteName = "Wei's homepage";
 function build(style,root) {
   const indexed = style==='index';
-  const dark = style==='darkroom';
+  const darkroom = style==='darkroom';
   const pages = [['','Home'],['publication/','Publications'],['blog/','Notes'],['life/','Life']];
   function page(path,title,main,{viewer=false,math=false}={}) {
     const home = path==='';
     const nav = pages.map(([href,label])=>`<a href="${root}${href}"${href===path || (href==='blog/' && path.startsWith(href))?' aria-current="page"':''}>${label}</a>`).join('');
     const branding = indexed ? `<div class="identity">${intro(style,home?'h1':'div')}</div>` :
-      `<a href="${root}" class="brand" aria-label="Wei Dong, home">${logo}${dark ? (home?'<h1>Wei Dong</h1>':'<b>Wei Dong</b>') : ''}<span lang="zh">董未</span></a>`;
-    const header = `<header>${branding}<nav>${nav}</nav></header>`;
+      `<a href="${root}" class="brand" aria-label="Wei Dong, home">${logo}${darkroom ? (home?'<h1>Wei Dong</h1>':'<b>Wei Dong</b>') : ''}<span lang="zh">董未</span></a>`;
+    const header = `<header>${branding}<nav>${nav}</nav>${darkroom?themePicker:''}</header>`;
     write('.'+root+path+'index.html',`<!doctype html>
 <html lang="en" data-design="${style}">
 <head>
@@ -306,7 +323,7 @@ function build(style,root) {
   <title>${home?siteName:title+' — '+siteName}</title>
   <meta name="description" content="${siteName}">
   <link rel="canonical" href="https://${read('CNAME').trim()}/${path}">
-  ${iconsForTab}
+  ${iconsForTab}${darkroom?'\n  '+themeInit:''}
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/site.js" type="module"></script>
   ${math?'<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>':''}
@@ -324,7 +341,7 @@ ${viewer?dialog+sceneMap(path==='life/'):''}
 </html>`);
   }
   const home = indexed ? sceneGrid + archive('h2') :
-    (dark ? `<div class="hero">${carousel(0,true)}</div>${intro(style)}` :
+    (darkroom ? `<div class="hero">${carousel(0,true)}</div>${intro(style)}` :
             `<section class="hero">${intro(style)}${carousel(0,false)}</section>`) + selected(root);
   page('','Wei Dong',home,{viewer:true});
   page('publication/','Publications',archive());

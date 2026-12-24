@@ -2,6 +2,52 @@ const $ = (selector, root=document) => root.querySelector(selector);
 const all = (selector, root=document) => [...root.querySelectorAll(selector)];
 const number = value => String(value).padStart(2,'0');
 
+function themePicker(picker) {
+  const root = document.documentElement;
+  const trigger = $('summary',picker);
+  const choices = all('button',picker);
+  const system = $('button[value="system"]',picker);
+  function apply(value) {
+    const selected = choices.find(button=>button.value===value) || system;
+    if (selected===system) delete root.dataset.theme;
+    else root.dataset.theme = selected.value;
+    for (const button of choices) button.setAttribute('aria-pressed',button===selected);
+    trigger.replaceChildren($('svg',selected).cloneNode(true));
+    trigger.title = 'Color theme · '+selected.textContent;
+    trigger.setAttribute('aria-label',trigger.title);
+  }
+  function close() {
+    picker.open = false;
+    trigger.focus({preventScroll:true});
+  }
+  for (const button of choices) button.onclick = ()=>{
+    apply(button.value);
+    try {
+      if (root.dataset.theme) localStorage.setItem('theme',root.dataset.theme);
+      else localStorage.removeItem('theme');
+    } catch {} // The current page still works with storage disabled.
+    close();
+  };
+  picker.addEventListener('keydown',event=>{
+    if (!picker.open) return;
+    if (event.key==='Escape') close();
+    if (event.key==='ArrowUp' || event.key==='ArrowDown') {
+      event.preventDefault();
+      const index = choices.indexOf(document.activeElement);
+      const next = event.key==='ArrowDown' ? choices[index+1] || choices[0] : choices[index-1] || choices.at(-1);
+      next.focus();
+    }
+  });
+  const dismiss = event=>{ if (picker.open && !picker.contains(event.target)) picker.open = false; };
+  document.addEventListener('pointerdown',dismiss);
+  document.addEventListener('focusin',dismiss);
+  window.addEventListener('blur',()=>{ picker.open = false; });
+  window.addEventListener('storage',event=>{
+    if (event.key==='theme' || event.key===null) apply(event.newValue);
+  });
+  apply(root.dataset.theme);
+}
+
 function publications(section) {
   const search = $('input[type=search]', section);
   const code = $('#has-code');
@@ -399,6 +445,7 @@ function album(section, show, packs) {
   controls.hidden = false;
 }
 
+if ($('.theme')) themePicker($('.theme'));
 if ($('.archive')) publications($('.archive'));
 if ($('.selected')) publicationPreviews($('.selected'));
 if ($('#scene')) {
